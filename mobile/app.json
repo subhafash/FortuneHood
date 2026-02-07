@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Taskfolio",
+    "slug": "taskfolio",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "taskfolio",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#f6f7fb"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#f6f7fb"
+      }
+    }
+  }
+}

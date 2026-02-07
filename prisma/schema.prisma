@@ -7,17 +7,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum TaskStatus {
-  PENDING
-  COMPLETED
-}
-
-enum TaskPriority {
-  LOW
-  NORMAL
-  HIGH
-}
-
 model User {
   id            String    @id @default(cuid())
   name          String?
@@ -41,8 +30,8 @@ model Task {
   value       Int
   dueDate     DateTime
   isPriority  Boolean      @default(false)
-  priority    TaskPriority @default(NORMAL)
-  status      TaskStatus   @default(PENDING)
+  priority    String       @default("NORMAL")
+  status      String       @default("PENDING")
   completedAt DateTime?
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt

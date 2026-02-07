@@ -1,16 +1,15 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { TaskPriority } from '@prisma/client';
+import { getUserId } from '@/lib/user-session';
 
-export async function GET() {
-  const session = await auth();
-  if (!session?.user?.id) {
+export async function GET(request: Request) {
+  const userId = await getUserId(request);
+  if (!userId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   const tasks = await prisma.task.findMany({
-    where: { userId: session.user.id },
+    where: { userId },
     orderBy: [{ isPriority: 'desc' }, { dueDate: 'asc' }],
   });
 
@@ -18,8 +17,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const userId = await getUserId(request);
+  if (!userId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -29,7 +28,7 @@ export async function POST(request: Request) {
   const value = Number(body.value ?? 0);
   const dueDate = new Date(body.dueDate);
   const isPriority = Boolean(body.isPriority);
-  const priority = (body.priority as TaskPriority) ?? TaskPriority.NORMAL;
+  const priority = (body.priority as string | undefined) ?? 'NORMAL';
 
   if (!title || !Number.isFinite(value) || value <= 0 || Number.isNaN(dueDate.getTime())) {
     return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
@@ -37,7 +36,7 @@ export async function POST(request: Request) {
 
   const task = await prisma.task.create({
     data: {
-      userId: session.user.id,
+      userId,
       title,
       description: description || null,
       value,

@@ -1,14 +1,13 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { TaskStatus, TaskPriority } from '@prisma/client';
+import { getUserId } from '@/lib/user-session';
 
 export async function PATCH(
   request: Request,
   { params }: { params: { id: string } }
 ) {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const userId = await getUserId(request);
+  if (!userId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -20,15 +19,15 @@ export async function PATCH(
   if (body.value !== undefined) data.value = Number(body.value);
   if (body.dueDate !== undefined) data.dueDate = new Date(body.dueDate);
   if (body.isPriority !== undefined) data.isPriority = Boolean(body.isPriority);
-  if (body.priority !== undefined) data.priority = body.priority as TaskPriority;
+  if (body.priority !== undefined) data.priority = String(body.priority);
 
   if (body.status !== undefined) {
-    data.status = body.status as TaskStatus;
-    data.completedAt = body.status === TaskStatus.COMPLETED ? new Date() : null;
+    data.status = String(body.status);
+    data.completedAt = body.status === 'COMPLETED' ? new Date() : null;
   }
 
   const existing = await prisma.task.findFirst({
-    where: { id: params.id, userId: session.user.id },
+    where: { id: params.id, userId },
   });
 
   if (!existing) {
@@ -47,13 +46,13 @@ export async function DELETE(
   request: Request,
   { params }: { params: { id: string } }
 ) {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const userId = await getUserId(request);
+  if (!userId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   await prisma.task.deleteMany({
-    where: { id: params.id, userId: session.user.id },
+    where: { id: params.id, userId },
   });
 
   return NextResponse.json({ ok: true });
